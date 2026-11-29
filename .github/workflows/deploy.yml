@@ -11,7 +11,8 @@ name: Deploy
 #
 # Held until the owner sets the repository variable DEPLOY_ENABLED to
 # "true", so creating the GitHub repo can't deploy anything by itself.
-# See docs/deploy.md for the variables and the two secrets.
+# See docs/deploy.md for the variables and for the secrets, which live
+# in the `production` environment.
 on:
   push:
     branches: [main]
@@ -33,6 +34,11 @@ jobs:
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The secrets live in this environment, which only `main` may use, so
+    # no other workflow and no other branch can read them (docs/deploy.md).
+    # The variables stay on the repository: the `if` above is read before
+    # the environment is attached.
+    environment: production
     permissions:
       contents: read
       issues: write
