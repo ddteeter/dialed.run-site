@@ -13,7 +13,7 @@ describe("redirectsFile", () => {
     }
   });
 
-  it("covers round 31's list exactly", () => {
+  it("covers round 31's list, and the takedown form the legal texts link to", () => {
     expect(APP_PATHS).toEqual([
       "/feed",
       "/login",
@@ -21,6 +21,7 @@ describe("redirectsFile", () => {
       "/account",
       "/reset",
       "/confirm",
+      "/takedown",
     ]);
   });
 

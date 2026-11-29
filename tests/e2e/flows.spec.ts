@@ -60,6 +60,7 @@ test.describe("Cloudflare routing", () => {
     ["/join?code=DIAL-AB12", "https://app.dialed.run/join?code=DIAL-AB12"],
     ["/feed/entry/42", "https://app.dialed.run/feed/entry/42"],
     ["/login", "https://app.dialed.run/login"],
+    ["/takedown", "https://app.dialed.run/takedown"],
     [
       "/account/export?format=json",
       "https://app.dialed.run/account/export?format=json",
