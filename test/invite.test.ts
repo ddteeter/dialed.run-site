@@ -130,11 +130,15 @@ describe("invite pages", () => {
     ]);
   });
 
-  it("/invite/sent answers the same for every address and stays out of search", async () => {
+  it("/invite/sent asks every address alike to confirm, and stays out of search", async () => {
     const doc = parse(
       await render(SentPage, {}, { url: "https://dialed.run/invite/sent" }),
     );
-    expect(doc.querySelector("h1")?.textContent).toBe("You're on the list");
+    expect(doc.querySelector("h1")?.textContent).toBe("Check your email");
+    expect(doc.querySelector("h1 + p")?.textContent.trim()).toBe(
+      "We sent you a link. Open it to hold your place on the list; it lasts 48 hours.",
+    );
+    expect(doc.body.textContent).not.toContain("code is ready");
     expect(
       doc.querySelector('meta[name="robots"]')?.getAttribute("content"),
     ).toBe("noindex");
@@ -147,7 +151,7 @@ describe("failures the app redirects back with", () => {
     ["?error=turnstile", "turnstile"],
     ["?error=rate_limited", "rate_limited"],
     ["?error=invalid_email", "invalid_email"],
-    ["?error=invalid_note", "invalid_note"],
+    ["?error=note_too_long", "note_too_long"],
     ["?error=nope", undefined],
     ["?error=toString", undefined],
     ["", undefined],
@@ -157,7 +161,7 @@ describe("failures the app redirects back with", () => {
 
   it("counts the note as the app does", () => {
     expect(noteCount(120)).toBe("120 / 140");
-    expect(INVITE_ERRORS.invalid_note.text).toBe(
+    expect(INVITE_ERRORS.note_too_long.text).toBe(
       "Keep the note under 140 characters.",
     );
   });
