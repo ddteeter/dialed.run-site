@@ -84,6 +84,30 @@ describe("Home", async () => {
     ).toEqual(["Log the run", "Say how it went", "Get the call"]);
   });
 
+  it("says how a run gets in, and that the call is still coming", () => {
+    const bodies = [...doc.querySelectorAll("ol li p")].map((p) =>
+      p.textContent.trim(),
+    );
+    expect(bodies).toEqual([
+      "Upload the file from your watch, or enter it by hand. We fill in the weather.",
+      "Way cold to way warm, and what was off. Ten seconds.",
+      "Coming next: once you have logged enough runs, dialed.run will tell you what to wear before you head out.",
+    ]);
+  });
+
+  it("leads with the approved sentence, and uses it as the description", () => {
+    const lead =
+      "dialed.run keeps what you wore on each run next to the weather and how it felt. Log enough runs and you stop guessing at the closet.";
+    expect(doc.querySelector("main h1 + p")?.textContent.trim()).toBe(lead);
+    expect(
+      doc.querySelector('meta[name="description"]')?.getAttribute("content"),
+    ).toBe(lead);
+  });
+
+  it("never says a run comes from Strava", () => {
+    expect(doc.body.textContent).not.toContain("Strava");
+  });
+
   it("has no guide strip before guides are built", () => {
     expect(doc.body.textContent).not.toContain("shared runs");
   });

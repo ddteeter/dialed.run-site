@@ -49,6 +49,25 @@ describe("readEnv", () => {
     ).toThrow(/not both/);
   });
 
+  it("builds with no guides only when told to, in so many words", () => {
+    expect(readEnv({}).NO_GUIDES_YET).toBe(false);
+    expect(readEnv({ NO_GUIDES_YET: "true" }).NO_GUIDES_YET).toBe(true);
+    expect(() => readEnv({ NO_GUIDES_YET: "yes" })).toThrow(/NO_GUIDES_YET/);
+  });
+
+  it.each([
+    { GUIDE_ARTIFACT_FILE: "/tmp/guide-artifact.json" },
+    { GUIDE_ARTIFACT_URL: "https://data.dialed.run/guide-artifact.json" },
+    { USE_FIXTURE_DATA: "true" },
+  ])("refuses NO_GUIDES_YET beside an artifact source: %j", (source) => {
+    expect(() => readEnv({ NO_GUIDES_YET: "true", ...source })).toThrow(
+      /NO_GUIDES_YET builds from no artifact/,
+    );
+    expect(readEnv({ NO_GUIDES_YET: "false", ...source })).toMatchObject({
+      NO_GUIDES_YET: false,
+    });
+  });
+
   it("rejects an app origin with a trailing slash", () => {
     expect(() => readEnv({ APP_ORIGIN: "https://app.dialed.run/" })).toThrow(
       /APP_ORIGIN/,

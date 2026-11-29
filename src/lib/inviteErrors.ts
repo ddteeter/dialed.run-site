@@ -9,6 +9,8 @@
 /** The note's limit and where its counter appears (the app's ACCESS_NOTE_*). */
 export const NOTE_MAX = 140;
 export const NOTE_COUNT_FROM = 120;
+/** How long the confirm link lasts (the app's ACCESS_CONFIRM_HOURS). */
+export const CONFIRM_HOURS = 48;
 export const INVITE_ERRORS = {
   turnstile: {
     kind: "form",
@@ -29,7 +31,7 @@ export const INVITE_ERRORS = {
     text: "That does not look like an email address.",
     status: "Not sent. One field needs a fix.",
   },
-  invalid_note: {
+  note_too_long: {
     kind: "field",
     field: "invite-note",
     kicker: "Not sent",

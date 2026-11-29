@@ -6,11 +6,11 @@ The site is static: Astro builds `dist/`, and Cloudflare serves it as a Worker w
 
 ## What runs when
 
-| Event              | Workflow     | What it does                                                                                                                         |
-| ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Every PR           | `ci.yml`     | Builds from the fixture, then runs the checks, unit and dist tests, link check, Playwright and axe, and Lighthouse. Uses no secrets. |
-| Push to `main`     | `deploy.yml` | Builds from the real artifact and legal texts, deploys, and smoke-tests the live site.                                               |
-| Nightly, 04:30 UTC | `deploy.yml` | The same, picking up the app's fresh 03:00 artifact. A failure opens an issue.                                                       |
+| Event              | Workflow     | What it does                                                                                                                             |
+| ------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Every PR           | `ci.yml`     | Builds from the fixture, then runs the checks, unit and dist tests, link check, Playwright and axe, and Lighthouse. Uses no secrets.     |
+| Push to `main`     | `deploy.yml` | Builds from the real artifact (or with no guides, while no bucket is named) and the legal texts, deploys, and smoke-tests the live site. |
+| Nightly, 04:30 UTC | `deploy.yml` | The same, picking up the app's fresh 03:00 artifact. A failure opens an issue.                                                           |
 
 ## One-time setup
 
@@ -26,26 +26,26 @@ Create a Cloudflare API token from the "Edit Cloudflare Workers" template, then 
 
 Then add these repository secrets:
 
-| Secret                  | Value                                                           |
-| ----------------------- | --------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`  | the scoped token above                                          |
-| `CLOUDFLARE_ACCOUNT_ID` | the account's ID                                                |
-| `R2_ACCESS_KEY_ID`      | a read-only R2 API token, scoped to the artifact's bucket alone |
-| `R2_SECRET_ACCESS_KEY`  | its secret                                                      |
+| Secret                  | Value                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | the scoped token above                                                                                     |
+| `CLOUDFLARE_ACCOUNT_ID` | the account's ID                                                                                           |
+| `R2_ACCESS_KEY_ID`      | a read-only R2 API token, scoped to the artifact's bucket alone. Not needed until the bucket is named (§2) |
+| `R2_SECRET_ACCESS_KEY`  | its secret. The same                                                                                       |
 
 ### 2. Repository variables (public values, not secrets)
 
-| Variable                | Default                               | Notes                                                                                                                                                                                           |
-| ----------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEPLOY_ENABLED`        | unset                                 | `true` turns deploys on.                                                                                                                                                                        |
-| `GUIDE_ARTIFACT_BUCKET` | unset                                 | **Required to build.** The R2 bucket holding the app's nightly anonymous-totals artifact: `dialed-guides`.                                                                                      |
-| `GUIDE_ARTIFACT_KEY`    | unset                                 | **Required to build.** Its object key: `guide-artifact/v1.json`. The deploy job downloads it with the R2 secrets above. A failed download fails the deploy; it never falls back to the fixture. |
-| `SITE_INDEXABLE`        | `false`                               | `true` only at the public launch: robots.txt allows crawling, canonicals appear, and noindex goes away.                                                                                         |
-| `LEGAL_SOURCE_REF`      | the SHA pinned in `src/config/env.ts` | The app repo ref that the legal texts are read from.                                                                                                                                            |
-| `INVITE_ENDPOINT`       | unset                                 | `https://app.dialed.run/api/access-requests` once the app ships it. Until then, Request an invite links to the app's own page.                                                                  |
-| `TURNSTILE_SITE_KEY`    | unset                                 | The app's public site key, with `dialed.run` in its allowed hostnames. Required with `INVITE_ENDPOINT`. Never put the secret here.                                                              |
-| `GOATCOUNTER_ENDPOINT`  | unset                                 | The GoatCounter site's count URL, such as `https://dialedrun.goatcounter.com/count`. Unset means no analytics.                                                                                  |
-| `APP_ORIGIN`            | `https://app.dialed.run`              |                                                                                                                                                                                                 |
+| Variable                | Default                               | Notes                                                                                                                                                                                                                                                                        |
+| ----------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEPLOY_ENABLED`        | unset                                 | `true` turns deploys on.                                                                                                                                                                                                                                                     |
+| `GUIDE_ARTIFACT_BUCKET` | unset                                 | The R2 bucket holding the app's nightly anonymous-totals artifact: `dialed-guides`. **Leave it unset until the app publishes its first artifact:** the deploy then skips the download and builds with no guides (`NO_GUIDES_YET`). Once it is set, the artifact is required. |
+| `GUIDE_ARTIFACT_KEY`    | unset                                 | Its object key: `guide-artifact/v1.json`, set with the bucket. The deploy job downloads it with the R2 secrets above. A failed download fails the deploy; it never falls back to the fixture or to no guides.                                                                |
+| `SITE_INDEXABLE`        | `false`                               | `true` only at the public launch: robots.txt allows crawling, canonicals appear, and noindex goes away.                                                                                                                                                                      |
+| `LEGAL_SOURCE_REF`      | the SHA pinned in `src/config/env.ts` | The app repo ref that the legal texts are read from.                                                                                                                                                                                                                         |
+| `INVITE_ENDPOINT`       | unset                                 | `https://app.dialed.run/api/access-requests` once the app ships it. Until then, Request an invite links to the app's own page.                                                                                                                                               |
+| `TURNSTILE_SITE_KEY`    | unset                                 | The app's public site key, with `dialed.run` in its allowed hostnames. Required with `INVITE_ENDPOINT`. Never put the secret here.                                                                                                                                           |
+| `GOATCOUNTER_ENDPOINT`  | unset                                 | The GoatCounter site's count URL, such as `https://dialedrun.goatcounter.com/count`. Unset means no analytics.                                                                                                                                                               |
+| `APP_ORIGIN`            | `https://app.dialed.run`              |                                                                                                                                                                                                                                                                              |
 
 ### 3. `www` → apex
 
@@ -67,7 +67,7 @@ These are tested against `wrangler dev` in `tests/e2e/flows.spec.ts`:
 
 - **One URL per page:** `/how-it-works` serves the page; `/how-it-works/` and `/how-it-works.html` 307 to it.
 - **404s:** any path with no file gets `404.html` with a 404 status. That includes `/changelog` before its first entry and any unpublished legal text.
-- **App paths:** `/feed`, `/login`, `/join`, `/account`, `/reset` and `/confirm`, and anything under them, 301 to `APP_ORIGIN` with the path and query intact (`dist/_redirects`).
+- **App paths:** `/feed`, `/login`, `/join`, `/account`, `/reset`, `/confirm` and `/takedown`, and anything under them, 301 to `APP_ORIGIN` with the path and query intact (`dist/_redirects`).
 - **Headers:** `dist/_headers` sends the CSP, `nosniff`, a referrer policy and, until launch, `X-Robots-Tag: noindex` on every response.
 
 ## The public launch

@@ -93,7 +93,7 @@ Build these from the board. The rules below are the ones that are easy to miss.
 - **Pricing:** none until the owner decides on it. "Why invite-only?" needs the owner's confirmation.
 
 **M5 Invite** (`/invite`).
-- **The form:** one email field, plus Turnstile (managed, above the primary button). Every address gets the same "You're on the list" answer, whether it's new, already on the list, or already a runner.
+- **The form:** one email field, plus Turnstile (managed, above the primary button). Every address gets the same "Check your email" answer, whether it's new, already on the list, or already a runner: the app emails a link, and the request counts once it's opened (app design 187's confirm step; this page's copy follows the app's, owner, 2026-11-29).
 - **"Have a code?"** has a code field and Join, which goes to `https://app.dialed.run/join?code=<code>`. The app validates it, so code errors live in one place.
 - **Under the form:** links to the privacy policy and a "16 and over" line.
 - **The sent page** links to the published band nearest today's feels-like temperature. Leave that link out if no band has been published.
@@ -101,7 +101,7 @@ Build these from the board. The rules below are the ones that are easy to miss.
   - **The app** owns everything behind the form: the `access_requests` data, server-side Turnstile verification, rate limits, the same-answer rule, the Desk review (D7) and the invite email. **This site builds no backend for it:** no Worker or API route that stores requests, no Turnstile secret, and no email sending.
   - **This site** owns the M5 markup: a no-JS link to the app's request page until `INVITE_ENDPOINT` is set, then a plain HTML POST form.
   - **The note (owner, 2026-10-04):** M5 gets the optional note, the same field as Au5's: label "Note · optional", hint "Where you run, or who sent you. One line.", at most 140 characters, a counter from 120, posted as `note`. Design to confirm its placement on M5.
-- **The endpoint contract** (an app-side task, not built yet): `POST https://app.dialed.run/api/access-requests`, `application/x-www-form-urlencoded`, with the fields `email`, `note` (optional) and `cf-turnstile-response`, and no CORS (it's a top-level form navigation). On success, or any address-related outcome, the app answers **303 to `https://dialed.run/invite/sent`**, identically for every address. On a Turnstile or validation failure it answers **303 to `https://dialed.run/invite?error=<code>`**, with the codes `turnstile`, `invalid_email` and `rate_limited`. The page renders the matching §4a failure band from the code, in the Auth board's copy (rate limits: "Too many tries. Wait a minute, then try again."). `INVITE_ENDPOINT` will be that URL.
+- **The endpoint contract** (an app-side task, not built yet): `POST https://app.dialed.run/api/access-requests`, `application/x-www-form-urlencoded`, with the fields `email`, `note` (optional) and `cf-turnstile-response`, and no CORS (it's a top-level form navigation). On success, or any address-related outcome, the app answers **303 to `https://dialed.run/invite/sent`**, identically for every address. On a Turnstile or validation failure it answers **303 to `https://dialed.run/invite?error=<code>`**, with the codes `turnstile`, `invalid_email`, `note_too_long` (the app's round 51) and `rate_limited`. The page renders the matching §4a failure band from the code, in the Auth board's copy (rate limits: "Too many tries. Wait a minute, then try again."). `INVITE_ENDPOINT` will be that URL.
   - **Turnstile:** the site uses the app's site key, and the app adds `dialed.run` to the key's allowed hostnames. The secret never comes here.
   - **The app's own request page (Au5)** stays the live UI until this site launches publicly. After that, the app redirects Au5 to `https://dialed.run/invite`, so there's one request UI.
 
@@ -173,6 +173,8 @@ Build these from the board. The rules below are the ones that are easy to miss.
 ```
 
 **How the build reads the artifact (decided, owner, 2026-10-04): with a CI secret.** The deploy job downloads it from R2 with a read-only R2 API token scoped to the artifact's bucket alone (secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`). The build then reads the local copy (`GUIDE_ARTIFACT_FILE`). The deploy token has no R2 access. The bucket is `dialed-guides` and the key `guide-artifact/v1.json` (owner, 2026-10-04); the app writes it nightly. The owner creates the bucket and the token. `GUIDE_ARTIFACT_URL` remains as an option if the artifact is ever made public. Local dev and PR builds use the fixture.
+
+**Before the app's first artifact (owner, 2026-11-29):** the app owns the bucket and what is in it, so the site doesn't wait on a stand-in file. While the `GUIDE_ARTIFACT_BUCKET` variable is unset, the deploy skips the download and builds with no guides and no Call card (`NO_GUIDES_YET`). The bucket, its read-only token and the two R2 secrets arrive with the app's nightly job. Once the variable is set, a missing artifact fails the deploy as before.
 
 ## 7. Legal pages and `/open-source`
 

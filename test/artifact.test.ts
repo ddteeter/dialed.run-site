@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import fixture from "@/data/fixtures/guide-artifact.json";
-import { loadGuideArtifact } from "@/data/artifact/load";
+import { loadGuideArtifact, noGuidesYet } from "@/data/artifact/load";
 import { parseGuideArtifact } from "@/data/artifact/schema";
 
 const clone = () => structuredClone(fixture);
@@ -103,6 +103,34 @@ describe("loadGuideArtifact, from a downloaded file", () => {
         GUIDE_ARTIFACT_FILE: "/nonexistent/guide-artifact.json",
       }),
     ).rejects.toThrow(/Could not read the guide artifact/);
+  });
+});
+
+describe("loadGuideArtifact, before the app's first artifact", () => {
+  const base = { USE_FIXTURE_DATA: false, GUIDE_ARTIFACT_URL: undefined };
+
+  it("builds from nothing when NO_GUIDES_YET is on, without fetching", async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    const artifact = await loadGuideArtifact(
+      { ...base, NO_GUIDES_YET: true },
+      fetchImpl,
+    );
+    expect(artifact.bands).toEqual([]);
+    expect(artifact.callCard).toBeUndefined();
+    expect(artifact.totals).toEqual({ sharedRuns: 0 });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("still fails with no source when NO_GUIDES_YET is off", async () => {
+    await expect(
+      loadGuideArtifact({ ...base, NO_GUIDES_YET: false }),
+    ).rejects.toThrow(/No guide artifact: .* NO_GUIDES_YET=true/);
+  });
+
+  it("stamps the empty artifact with the build's time", () => {
+    expect(noGuidesYet(new Date("2026-11-29T04:30:00Z")).generatedAt).toBe(
+      "2026-11-29T04:30:00.000Z",
+    );
   });
 });
 

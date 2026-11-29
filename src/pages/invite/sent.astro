@@ -4,21 +4,29 @@
  * the list, or already a runner. The address isn't echoed: this page is
  * plain HTML, and carrying it in the redirect URL would put it in logs.
  *
+ * The ask counts once the link the app emailed is opened, so the answer
+ * is the app's own "Check your email" (its RequestAccess; owner,
+ * 2026-11-29), with "you" where the app names the address.
+ *
  * The link to the published band nearest today's feels-like arrives with
  * the guides; with no published band it's left out.
  */
 import { app } from "@/config/urls";
+import { CONFIRM_HOURS } from "@/lib/inviteErrors";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="You're on the list · dialed.run"
-  description="Your invite request is in. We'll email you when your code is ready."
+  title="Check your email · dialed.run"
+  description="We sent you a link. Open it to hold your place on the list."
   noindex
 >
   <div class="mx-auto flex max-w-panel flex-col gap-4 px-5 py-8 wide:mt-12">
-    <h1 class="m-0 type-title">You're on the list</h1>
-    <p class="m-0 type-lead">When your code is ready we'll email you.</p>
+    <h1 class="m-0 type-title">Check your email</h1>
+    <p class="m-0 type-lead">
+      We sent you a link. Open it to hold your place on the list; it lasts{" "}
+      {CONFIRM_HOURS} hours.
+    </p>
     <p class="m-0">
       Already have an account?{" "}
       <a href={app.login} class="font-semibold underline">
