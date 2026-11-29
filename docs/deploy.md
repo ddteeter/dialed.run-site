@@ -16,7 +16,7 @@ The site is static: Astro builds `dist/`, and Cloudflare serves it as a Worker w
 
 ### 1. The deploy token (a secret)
 
-Create a Cloudflare API token from the "Edit Cloudflare Workers" template, then trim it:
+Create a Cloudflare account API token (Manage Account → Account API Tokens), so it belongs to the account and not to one person's login. Start from the "Edit Cloudflare Workers" template, then trim it:
 
 - **Keep:** Account → Workers Scripts → Edit, for this one account. Keep the zone permissions the template adds for routes and custom domains, scoped to the `dialed.run` zone only.
 - **Remove:** Workers KV, R2, D1, Pages, and everything else the template includes that a static-assets Worker doesn't use.
@@ -24,7 +24,7 @@ Create a Cloudflare API token from the "Edit Cloudflare Workers" template, then 
 
 **What this can't isolate.** As far as Cloudflare's token model goes today, Workers Scripts → Edit is account-wide: it isn't scoped to one Worker. A leaked token could deploy over any Worker in the account, the app's included, though not read its D1 or R2 data once those permissions are removed. **Accepted risk (owner, 2026-10-04):** a separate Cloudflare account and deploying from outside CI were both judged not worth it. Keep this token's permissions as narrow as the model allows, and rotate it if it might have leaked.
 
-Then add these repository secrets:
+Then create a GitHub environment named `production` (Settings → Environments), set its deployment branches to `main` only, and add these as **environment secrets**. The deploy job runs in that environment, so no other workflow and no other branch can read them. A secret saved on the repository instead is one any workflow run could read.
 
 | Secret                  | Value                                                                                                      |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -34,6 +34,8 @@ Then add these repository secrets:
 | `R2_SECRET_ACCESS_KEY`  | its secret. The same                                                                                       |
 
 ### 2. Repository variables (public values, not secrets)
+
+These stay on the repository, not the environment: the deploy job checks `DEPLOY_ENABLED` before its environment is attached.
 
 | Variable                | Default                               | Notes                                                                                                                                                                                                                                                                        |
 | ----------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
