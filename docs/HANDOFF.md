@@ -174,6 +174,8 @@ Build these from the board. The rules below are the ones that are easy to miss.
 
 **How the build reads the artifact (decided, owner, 2026-10-04): with a CI secret.** The deploy job downloads it from R2 with a read-only R2 API token scoped to the artifact's bucket alone (secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`). The build then reads the local copy (`GUIDE_ARTIFACT_FILE`). The deploy token has no R2 access. The bucket is `dialed-guides` and the key `guide-artifact/v1.json` (owner, 2026-10-04); the app writes it nightly. The owner creates the bucket and the token. `GUIDE_ARTIFACT_URL` remains as an option if the artifact is ever made public. Local dev and PR builds use the fixture.
 
+**Before the app's first artifact (owner, 2026-11-29):** the app owns the bucket and what is in it, so the site doesn't wait on a stand-in file. While the `GUIDE_ARTIFACT_BUCKET` variable is unset, the deploy skips the download and builds with no guides and no Call card (`NO_GUIDES_YET`). The bucket, its read-only token and the two R2 secrets arrive with the app's nightly job. Once the variable is set, a missing artifact fails the deploy as before.
+
 ## 7. Legal pages and `/open-source`
 
 **The app repo stays the source of truth.** The texts are `../dialed.run/docs/legal/{privacy-policy,terms,copyright}.md`, and each only goes live once its file starts with front matter `published: true`.

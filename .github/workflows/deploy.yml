@@ -4,6 +4,11 @@ name: Deploy
 # deploys the static site to Cloudflare. Runs on every push to main and
 # nightly, which picks up fresh guide data.
 #
+# Until the app publishes its first artifact no bucket is named
+# (GUIDE_ARTIFACT_BUCKET is unset): the download is skipped and the site
+# builds with no guides. Once the bucket is named, a failed download fails
+# the deploy.
+#
 # Held until the owner sets the repository variable DEPLOY_ENABLED to
 # "true", so creating the GitHub repo can't deploy anything by itself.
 # See docs/deploy.md for the variables and the two secrets.
@@ -38,6 +43,7 @@ jobs:
       TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       GOATCOUNTER_ENDPOINT: ${{ vars.GOATCOUNTER_ENDPOINT }}
       APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+      NO_GUIDES_YET: ${{ vars.GUIDE_ARTIFACT_BUCKET == '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -52,6 +58,7 @@ jobs:
       # A read-only R2 key scoped to the artifact's bucket. The deploy token
       # below has no R2 access, and this key has nothing but read.
       - name: Download the guide artifact from R2
+        if: ${{ vars.GUIDE_ARTIFACT_BUCKET != '' }}
         run: |
           aws s3 cp "s3://$BUCKET/$KEY" "$GUIDE_ARTIFACT_FILE" \
             --endpoint-url "https://$ACCOUNT.r2.cloudflarestorage.com" --no-progress
@@ -67,9 +74,11 @@ jobs:
 
       # Fails on a missing or invalid artifact, an unknown artifact version,
       # a band under 5 runners, or a published legal text it can't draw.
+      # With no bucket named there is no file to read, and NO_GUIDES_YET
+      # (above) is what the build goes by.
       - run: npm run build
         env:
-          GUIDE_ARTIFACT_FILE: ${{ runner.temp }}/guide-artifact.json
+          GUIDE_ARTIFACT_FILE: ${{ vars.GUIDE_ARTIFACT_BUCKET != '' && format('{0}/guide-artifact.json', runner.temp) || '' }}
 
       - name: Deploy to Cloudflare
         run: npx wrangler deploy

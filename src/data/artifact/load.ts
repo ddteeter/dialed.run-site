@@ -5,24 +5,44 @@
  * - GUIDE_ARTIFACT_FILE: a local copy. The deploy job downloads it from R2
  *   with a read-only key (the owner's choice, 2026-10-04; docs/deploy.md).
  * - GUIDE_ARTIFACT_URL: a public URL, if the artifact is ever made public.
+ * - NO_GUIDES_YET=true: no artifact, said out loud. The app hasn't
+ *   published one, so the site builds with no bands, no figures and no
+ *   Call card (owner, 2026-11-29). The deploy job sets it only while no
+ *   bucket is named, and the config refuses it beside any other source.
  *
- * Outside fixture mode one of the two is required. A missing source, a
- * failed read or an invalid artifact fails the build. A production build
- * never falls back to the fixture, so the site can't ship made-up numbers.
+ * Otherwise a source is required. A missing source, a failed read or an
+ * invalid artifact fails the build. A production build never falls back to
+ * the fixture or to no guides, so the site can't ship made-up numbers or
+ * quietly lose its guides.
  */
 import { readFile } from "node:fs/promises";
 import { env, type SiteEnv } from "@/config/env";
 import fixture from "../fixtures/guide-artifact.json";
-import { parseGuideArtifact, type GuideArtifact } from "./schema";
+import {
+  parseGuideArtifact,
+  SUPPORTED_VERSION,
+  type GuideArtifact,
+} from "./schema";
 
 type Source = Pick<SiteEnv, "USE_FIXTURE_DATA" | "GUIDE_ARTIFACT_URL"> &
-  Partial<Pick<SiteEnv, "GUIDE_ARTIFACT_FILE">>;
+  Partial<Pick<SiteEnv, "GUIDE_ARTIFACT_FILE" | "NO_GUIDES_YET">>;
+
+/** What the site builds from before the app's first artifact: nothing. */
+export function noGuidesYet(now: Date = new Date()): GuideArtifact {
+  return parseGuideArtifact({
+    version: SUPPORTED_VERSION,
+    generatedAt: now.toISOString(),
+    totals: { sharedRuns: 0 },
+    bands: [],
+  });
+}
 
 export async function loadGuideArtifact(
   source: Source,
   fetchImpl: typeof fetch = fetch,
 ): Promise<GuideArtifact> {
   if (source.USE_FIXTURE_DATA) return parseGuideArtifact(fixture);
+  if (source.NO_GUIDES_YET === true) return noGuidesYet();
 
   const file = source.GUIDE_ARTIFACT_FILE;
   if (file !== undefined) {
@@ -40,7 +60,7 @@ export async function loadGuideArtifact(
   const url = source.GUIDE_ARTIFACT_URL;
   if (url === undefined) {
     throw new Error(
-      "No guide artifact: set GUIDE_ARTIFACT_FILE (or GUIDE_ARTIFACT_URL), or build with USE_FIXTURE_DATA=true for local work.",
+      "No guide artifact: set GUIDE_ARTIFACT_FILE (or GUIDE_ARTIFACT_URL), build with USE_FIXTURE_DATA=true for local work, or say NO_GUIDES_YET=true if the app hasn't published one.",
     );
   }
   let response: Response;

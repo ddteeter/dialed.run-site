@@ -34,6 +34,12 @@ export const envSchema = z
   .object({
     SITE_INDEXABLE: flag,
     USE_FIXTURE_DATA: flag,
+    /**
+     * The app hasn't published its first guide artifact: build with no
+     * guides and no Call card, from no artifact at all. The deploy job
+     * sets it while no bucket is named (docs/deploy.md).
+     */
+    NO_GUIDES_YET: flag,
     GUIDE_ARTIFACT_URL: optionalUrl,
     /** A local copy, downloaded from R2 by the deploy job (docs/deploy.md). */
     GUIDE_ARTIFACT_FILE: z.preprocess(unset, z.string().optional()),
@@ -72,6 +78,18 @@ export const envSchema = z
     {
       message: "set GUIDE_ARTIFACT_FILE or GUIDE_ARTIFACT_URL, not both",
       path: ["GUIDE_ARTIFACT_FILE"],
+    },
+  )
+  .refine(
+    (env) =>
+      !env.NO_GUIDES_YET ||
+      (!env.USE_FIXTURE_DATA &&
+        env.GUIDE_ARTIFACT_FILE === undefined &&
+        env.GUIDE_ARTIFACT_URL === undefined),
+    {
+      message:
+        "NO_GUIDES_YET builds from no artifact: unset it, or unset USE_FIXTURE_DATA, GUIDE_ARTIFACT_FILE and GUIDE_ARTIFACT_URL",
+      path: ["NO_GUIDES_YET"],
     },
   )
   .refine(
