@@ -121,6 +121,17 @@ describe("HaveACode", async () => {
 });
 
 describe("invite pages", () => {
+  it("/invite says which emails to expect: the confirm link, then the code", async () => {
+    const doc = parse(
+      await render(InvitePage, {}, { url: "https://dialed.run/invite" }),
+    );
+    expect(
+      doc.querySelector("h1 + p")?.textContent.trim().replaceAll(/\s+/g, " "),
+    ).toBe(
+      "We send codes in small batches. One email to confirm your address, one when your code is ready, and nothing else.",
+    );
+  });
+
   it("/invite has one h1", async () => {
     const doc = parse(
       await render(InvitePage, {}, { url: "https://dialed.run/invite" }),
