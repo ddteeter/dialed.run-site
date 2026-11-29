@@ -2,6 +2,11 @@
 /**
  * M1 Home: one promise, one proof, three steps, one ask.
  *
+ * The lead and the first and third steps are the owner's approved How it
+ * works copy from the app (its account/terms/how-it-works-copy.ts; owner,
+ * 2026-11-29): a run is uploaded or entered by hand, never read from
+ * Strava, and the call is still coming.
+ *
  * The guide strip and the nav's What to wear link arrive with the guides
  * (Phase 2); they render only once a band is published.
  */
@@ -14,13 +19,13 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { webApplication } from "@/lib/jsonLd";
 
 const description =
-  "dialed.run remembers what you wore, the weather you ran in, and whether you got it right, then makes the call the night before your next run.";
+  "dialed.run keeps what you wore on each run next to the weather and how it felt. Log enough runs and you stop guessing at the closet.";
 const { callCard } = await getGuideArtifact();
 
 const steps = [
   {
     title: "Log the run",
-    body: "From Strava or a file. Weather comes with it, fetched for when and where you ran.",
+    body: "Upload the file from your watch, or enter it by hand. We fill in the weather.",
   },
   {
     title: "Say how it went",
@@ -28,7 +33,7 @@ const steps = [
   },
   {
     title: "Get the call",
-    body: "Your kit for tomorrow's forecast, from what worked for you.",
+    body: "Coming next: once you have logged enough runs, dialed.run will tell you what to wear before you head out.",
   },
 ];
 ---
@@ -45,10 +50,7 @@ const steps = [
         What to wear running · from your own runs
       </p>
       <h1 class="m-0 type-hero">Wear what worked.</h1>
-      <p class="m-0 type-lead">
-        dialed.run remembers what you wore, the weather you ran in, and whether
-        you got it right. The night before your next run, it makes the call.
-      </p>
+      <p class="m-0 type-lead">{description}</p>
       <div class="flex flex-col items-stretch gap-2 wide:flex-row wide:items-center wide:gap-5">
         <PillLink href={paths.invite}>Request an invite</PillLink>
         <a
