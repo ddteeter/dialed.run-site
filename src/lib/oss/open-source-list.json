@@ -115,7 +115,7 @@
     },
     {
       "name": "lint-staged",
-      "version": "17.6.1",
+      "version": "17.6.2",
       "licence": "MIT",
       "project": "https://github.com/lint-staged/lint-staged#readme"
     },
@@ -175,19 +175,19 @@
     },
     {
       "name": "typescript-eslint",
-      "version": "8.72.2",
+      "version": "8.73.0",
       "licence": "MIT",
       "project": "https://typescript-eslint.io/packages/typescript-eslint"
     },
     {
       "name": "vitest",
-      "version": "5.1.0",
+      "version": "5.1.1",
       "licence": "MIT",
       "project": "https://vitest.dev"
     },
     {
       "name": "wrangler",
-      "version": "4.162.0",
+      "version": "4.166.0",
       "licence": "MIT OR Apache-2.0",
       "project": "https://github.com/cloudflare/workers-sdk#readme"
     },
