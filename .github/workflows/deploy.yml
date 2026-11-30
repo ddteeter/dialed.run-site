@@ -49,7 +49,6 @@ jobs:
       TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       GOATCOUNTER_ENDPOINT: ${{ vars.GOATCOUNTER_ENDPOINT }}
       APP_ORIGIN: ${{ vars.APP_ORIGIN }}
-      NO_GUIDES_YET: ${{ vars.GUIDE_ARTIFACT_BUCKET == '' && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -80,10 +79,13 @@ jobs:
 
       # Fails on a missing or invalid artifact, an unknown artifact version,
       # a band under 5 runners, or a published legal text it can't draw.
-      # With no bucket named there is no file to read, and NO_GUIDES_YET
-      # (above) is what the build goes by.
+      # With no bucket named there is no file to read, and NO_GUIDES_YET is
+      # what the build goes by. It is set on this step and not on the job:
+      # the unit tests above run from the fixture, and the configuration
+      # refuses NO_GUIDES_YET beside any artifact source.
       - run: npm run build
         env:
+          NO_GUIDES_YET: ${{ vars.GUIDE_ARTIFACT_BUCKET == '' && 'true' || 'false' }}
           GUIDE_ARTIFACT_FILE: ${{ vars.GUIDE_ARTIFACT_BUCKET != '' && format('{0}/guide-artifact.json', runner.temp) || '' }}
 
       - name: Deploy to Cloudflare
