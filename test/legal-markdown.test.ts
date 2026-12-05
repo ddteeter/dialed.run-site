@@ -342,4 +342,11 @@ describe("publishedText", () => {
     ).toBe("\n# T\n\nKept.\n\nKept too.");
     expect(publishedText(`${MARK}<!---->Kept.`)).toBe("Kept.");
   });
+
+  it("drops a comment that taking another out leaves behind", () => {
+    expect(publishedText(`${MARK}A<!<!-- x -->-- y -->B`)).toBe("AB");
+    expect(
+      publishedText(`${MARK}A<!<!<!-- x -->-- y -->-- z -->B<!-- w -->C`),
+    ).toBe("ABC");
+  });
 });

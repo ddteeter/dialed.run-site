@@ -315,5 +315,19 @@ const SOURCE_COMMENT = /<!--[\s\S]*?-->/gu;
  */
 export function publishedText(text: string): string | undefined {
   if (!text.startsWith(PUBLISHED_MARK)) return undefined;
-  return text.slice(PUBLISHED_MARK.length).replaceAll(SOURCE_COMMENT, "");
+  return withoutComments(text.slice(PUBLISHED_MARK.length));
+}
+
+/**
+ * The text with its source comments taken out until none is left. One
+ * pass is not enough: taking a comment out joins the text either side of
+ * it, and that can make another (`<!<!-- a -->-- b -->`).
+ */
+function withoutComments(text: string): string {
+  let rest = text;
+  for (;;) {
+    const next = rest.replaceAll(SOURCE_COMMENT, "");
+    if (next === rest) return rest;
+    rest = next;
+  }
 }

@@ -12,7 +12,7 @@
  * at prerender, so it can't change what ships: one build is a fixed point.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -61,11 +61,28 @@ function fileIn(dir: string, pattern: RegExp): string | undefined {
     : readFileSync(path.join(dir, name), "utf8").replaceAll("\r\n", "\n");
 }
 
+/**
+ * A file's text, or `undefined` when there is no such file: one read, not
+ * a check and then a read, which could answer for a file the check never
+ * saw. Any other failure still throws.
+ */
+function readIfPresent(file: string): string | undefined {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (error: unknown) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 const NOTICE = /^notice(?:\.(?:md|txt))?$/iu;
 const LICENCE_FILE = /^(?:licen[cs]e|copying)(?:[.-].*)?$/iu;
 
 const reportPath = fileURLToPath(OSS_REPORT);
-if (!existsSync(reportPath)) {
+const reportText = readIfPresent(reportPath);
+if (reportText === undefined) {
   throw new Error(`${reportPath} is missing: run this after \`astro build\``);
 }
 const manifest = manifestSchema.parse(
@@ -79,7 +96,7 @@ const family = {
 };
 
 const list = openSourceList({
-  report: reportSchema.parse(JSON.parse(readFileSync(reportPath, "utf8"))),
+  report: reportSchema.parse(JSON.parse(reportText)),
   stylesheets: readdirSync(STYLES)
     .filter((file) => file.endsWith(".css"))
     .map((file) => readFileSync(path.join(STYLES, file), "utf8")),
@@ -96,7 +113,7 @@ const list = openSourceList({
   typeLicence: readFileSync(TYPE_LICENCE, "utf8").trim(),
 });
 const written = `${JSON.stringify(list, undefined, 2)}\n`;
-const before = existsSync(OUT) ? readFileSync(OUT, "utf8") : "";
+const before = readIfPresent(OUT) ?? "";
 writeFileSync(OUT, written);
 console.log(
   `open-source list: ${String(list.packages.length)} packages shipped, ${String(list.tools.length)} tools, ${String(list.type.length)} type families`,
