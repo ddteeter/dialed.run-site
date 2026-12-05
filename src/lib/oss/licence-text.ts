@@ -77,12 +77,33 @@ export function holderOf(line: string): string | undefined {
   if (!isLine || PLACEHOLDER.test(line)) return undefined;
   const rest = line.slice(at).replace(MARK, "");
   if (!/^[\d(©\p{Lu}]/u.test(rest) || PROSE.test(rest)) return undefined;
-  const holder = rest
-    .replaceAll(/<[^<>]*>|\(https?:[^()]*\)/gu, "")
+  // A line led by a bare "(c)" is a holder only with a year after it:
+  // Apache 2.0's clause "(c) You must retain, in the Source form…" is the
+  // licence's third condition, and reading it as a holder dropped it from
+  // the text the page prints.
+  if (/^\(c\)/iu.test(line.slice(at)) && !/^\d/u.test(rest)) return undefined;
+  const holder = withoutBracketed(rest)
+    .replaceAll(/\(https?:[^()]*\)/gu, "")
     .replaceAll(/\s+/gu, " ")
     .replace(/[.,;]$/u, "")
     .trim();
   return holder === "" ? undefined : holder;
+}
+
+/**
+ * A line without what its angle brackets hold: `Name <address>` is
+ * `Name `. Cut at each `<` and kept from the `>` that closes it, so no
+ * bracket is left to pair up afterwards; one with no partner is dropped
+ * and what follows it kept.
+ */
+function withoutBracketed(line: string): string {
+  return line
+    .split("<")
+    .map((part, index) =>
+      index === 0 ? part : part.slice(part.indexOf(">") + 1),
+    )
+    .join("")
+    .replaceAll(">", "");
 }
 
 /**
