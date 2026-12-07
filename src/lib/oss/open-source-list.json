@@ -37,7 +37,7 @@
     },
     {
       "name": "@axe-core/playwright",
-      "version": "4.14.0",
+      "version": "4.14.1",
       "licence": "MPL-2.0",
       "project": "https://github.com/dequelabs/axe-core-npm#readme"
     },
@@ -67,7 +67,7 @@
     },
     {
       "name": "@types/node",
-      "version": "24.19.2",
+      "version": "24.19.4",
       "licence": "MIT",
       "project": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
     },
@@ -85,19 +85,19 @@
     },
     {
       "name": "eslint",
-      "version": "10.15.0",
+      "version": "10.16.0",
       "licence": "MIT",
       "project": "https://eslint.org"
     },
     {
       "name": "eslint-config-prettier",
-      "version": "10.1.8",
+      "version": "10.1.9",
       "licence": "MIT",
       "project": "https://github.com/prettier/eslint-config-prettier#readme"
     },
     {
       "name": "eslint-plugin-astro",
-      "version": "3.2.1",
+      "version": "3.2.3",
       "licence": "MIT",
       "project": "https://ota-meshi.github.io/eslint-plugin-astro/"
     },
@@ -115,7 +115,7 @@
     },
     {
       "name": "lint-staged",
-      "version": "17.6.2",
+      "version": "17.6.3",
       "licence": "MIT",
       "project": "https://github.com/lint-staged/lint-staged#readme"
     },
@@ -175,19 +175,19 @@
     },
     {
       "name": "typescript-eslint",
-      "version": "8.73.0",
+      "version": "8.74.0",
       "licence": "MIT",
       "project": "https://typescript-eslint.io/packages/typescript-eslint"
     },
     {
       "name": "vitest",
-      "version": "5.1.1",
+      "version": "5.1.2",
       "licence": "MIT",
       "project": "https://vitest.dev"
     },
     {
       "name": "wrangler",
-      "version": "4.166.0",
+      "version": "4.169.1",
       "licence": "MIT OR Apache-2.0",
       "project": "https://github.com/cloudflare/workers-sdk#readme"
     },
