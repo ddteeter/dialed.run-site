@@ -76,7 +76,7 @@ export const envSchema = z
       env.GUIDE_ARTIFACT_URL === undefined ||
       env.GUIDE_ARTIFACT_FILE === undefined,
     {
-      message: "set GUIDE_ARTIFACT_FILE or GUIDE_ARTIFACT_URL, not both",
+      error: "set GUIDE_ARTIFACT_FILE or GUIDE_ARTIFACT_URL, not both",
       path: ["GUIDE_ARTIFACT_FILE"],
     },
   )
@@ -87,7 +87,7 @@ export const envSchema = z
         env.GUIDE_ARTIFACT_FILE === undefined &&
         env.GUIDE_ARTIFACT_URL === undefined),
     {
-      message:
+      error:
         "NO_GUIDES_YET builds from no artifact: unset it, or unset USE_FIXTURE_DATA, GUIDE_ARTIFACT_FILE and GUIDE_ARTIFACT_URL",
       path: ["NO_GUIDES_YET"],
     },
@@ -96,7 +96,7 @@ export const envSchema = z
     (env) =>
       env.INVITE_ENDPOINT === undefined || env.TURNSTILE_SITE_KEY !== undefined,
     {
-      message: "INVITE_ENDPOINT needs TURNSTILE_SITE_KEY",
+      error: "INVITE_ENDPOINT needs TURNSTILE_SITE_KEY",
       path: ["TURNSTILE_SITE_KEY"],
     },
   );
