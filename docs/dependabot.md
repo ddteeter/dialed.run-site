@@ -40,12 +40,18 @@ These are GitHub settings, so they don't show in the diff. Do them before the PR
    - Add `dependabot/fetch-metadata@*` to the allowed actions. (`actions/create-github-app-token` is GitHub's own.) An action that an allowed action calls must be allowed too.
    - Require approval for all external contributors' fork PRs.
    - Require actions to be pinned to a full-length commit SHA.
-6. **Recommended, separately:** move the deploy secrets into a `production` environment limited to `main`. A merge now deploys without anyone watching.
+6. **Settings → Actions → Policies:** a policy that allows `pull_request_target` for `dependabot-pr.yml`. Since December 2, 2026, GitHub blocks that event in public repositories that have no policy of their own.
+   - Name: "Allow pull_request_target for Dependabot PR". Enforcement: **Active** (Evaluate only logs).
+   - Workflow paths: include `.github/workflows/dependabot-pr.yml`, nothing else.
+   - Rule: **Restrict events**, allowing only `pull_request_target`.
+   - No **Restrict actors** rule. The jobs already gate on the PR's author, and an allowlist of `dependabot[bot]` would admit the forged-actor attack under Security while blocking your own close-and-reopen.
+7. **Recommended, separately:** move the deploy secrets into a `production` environment limited to `main`. A merge now deploys without anyone watching.
 
 Rotate the App's private key yearly: generate a new one, replace the secret, then delete the old key.
 
 **If it fails:**
 
+- "Dependabot PR" ends in `startup_failure` with no jobs, and the run page says "GitHub restricts `pull_request_target` on public repositories by default": the Actions policy (step 6) is missing or not Active. Then comment `@dependabot recreate` on the PR to start a new run.
 - "only PKCS#8 is supported": the secret isn't the App's `.pem` (an SSH key, for example).
 - "401 A JSON web token could not be decoded": `AUTOMATION_APP_ID` is wrong.
 - "Pull request is in unstable status" on `--auto`: every check had already passed. The job's fallback merges directly; a failure after that is real.
