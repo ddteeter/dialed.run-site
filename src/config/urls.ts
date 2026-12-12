@@ -30,7 +30,7 @@ export function appUrl(path: string, origin: string = env.APP_ORIGIN): string {
 }
 
 export const app = {
-  login: appUrl("/login"),
+  login: appUrl("/auth/login"),
   join: appUrl("/join"),
   requestAccess: appUrl("/account/request-access"),
   openSource: appUrl("/open-source"),

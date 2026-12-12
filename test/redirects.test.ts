@@ -1,28 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { APP_PATHS, redirectsFile } from "@/lib/redirects";
+import { APP_REDIRECTS, redirectsFile } from "@/lib/redirects";
 
 describe("redirectsFile", () => {
   const file = redirectsFile("https://app.dialed.run");
 
-  it("moves every app path, and everything under it, to the app with a 301", () => {
-    for (const path of APP_PATHS) {
-      expect(file).toContain(`${path} https://app.dialed.run${path} 301\n`);
-      expect(file).toContain(
-        `${path}/* https://app.dialed.run${path}/:splat 301\n`,
-      );
-    }
+  it("moves each path to the page the app serves for it, with a 301", () => {
+    expect(file).toBe(
+      [
+        "/feed https://app.dialed.run/feed 301",
+        "/feed/* https://app.dialed.run/feed/:splat 301",
+        "/login https://app.dialed.run/auth/login 301",
+        "/join https://app.dialed.run/join 301",
+        "/account/* https://app.dialed.run/account/:splat 301",
+        "/reset https://app.dialed.run/account/reset 301",
+        "/confirm https://app.dialed.run/account/verify 301",
+        "/takedown https://app.dialed.run/takedown 301",
+        "/takedown/* https://app.dialed.run/takedown/:splat 301",
+        "",
+      ].join("\n"),
+    );
   });
 
-  it("covers round 31's list, and the takedown form the legal texts link to", () => {
-    expect(APP_PATHS).toEqual([
-      "/feed",
-      "/login",
-      "/join",
-      "/account",
-      "/reset",
-      "/confirm",
-      "/takedown",
-    ]);
+  it("keeps the rest of the path only where the rule says so", () => {
+    for (const { from, to } of APP_REDIRECTS) {
+      expect(from.endsWith("/*"), from).toBe(to.endsWith("/:splat"));
+    }
   });
 
   it("follows APP_ORIGIN", () => {
