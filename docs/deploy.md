@@ -69,7 +69,7 @@ These are tested against `wrangler dev` in `tests/e2e/flows.spec.ts`:
 
 - **One URL per page:** `/how-it-works` serves the page; `/how-it-works/` and `/how-it-works.html` 307 to it.
 - **404s:** any path with no file gets `404.html` with a 404 status. That includes `/changelog` before its first entry and any unpublished legal text.
-- **App paths:** `/feed`, `/login`, `/join`, `/account`, `/reset`, `/confirm` and `/takedown`, and anything under them, 301 to `APP_ORIGIN` with the path and query intact (`dist/_redirects`).
+- **App paths:** 301 to the page `APP_ORIGIN` serves for them, with the query intact (`dist/_redirects`, from `APP_REDIRECTS` in `src/lib/redirects.ts`). `/feed`, `/join` and `/takedown` keep their path, and anything under `/feed/`, `/account/` and `/takedown/` keeps the rest of it. `/login` goes to `/auth/login` and `/reset` to `/account/reset`. A bare `/account` has no page on the app, and no link points to `/confirm` (the app's confirm emails link to the app directly), so both are the site's 404. `test/app-links.test.ts` checks each target, and each link into the app, against a snapshot of the app's routes.
 - **Headers:** `dist/_headers` sends the CSP, `nosniff`, a referrer policy and, until launch, `X-Robots-Tag: noindex` on every response.
 
 ## The public launch

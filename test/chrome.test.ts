@@ -24,7 +24,9 @@ describe("SiteHeader, before the public launch", async () => {
     const login = [...doc.querySelectorAll("nav a")].find(
       (a) => a.textContent.trim() === "Log in",
     );
-    expect(login?.getAttribute("href")).toBe("https://app.dialed.run/login");
+    expect(login?.getAttribute("href")).toBe(
+      "https://app.dialed.run/auth/login",
+    );
   });
 
   it("keeps only Log in below the wide breakpoint", () => {

@@ -59,7 +59,8 @@ test.describe("Cloudflare routing", () => {
   for (const [from, to] of [
     ["/join?code=DIAL-AB12", "https://app.dialed.run/join?code=DIAL-AB12"],
     ["/feed/entry/42", "https://app.dialed.run/feed/entry/42"],
-    ["/login", "https://app.dialed.run/login"],
+    ["/login", "https://app.dialed.run/auth/login"],
+    ["/reset?token=abc", "https://app.dialed.run/account/reset?token=abc"],
     ["/takedown", "https://app.dialed.run/takedown"],
     [
       "/account/export?format=json",
