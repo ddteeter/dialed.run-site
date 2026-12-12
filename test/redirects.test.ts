@@ -13,7 +13,6 @@ describe("redirectsFile", () => {
         "/join https://app.dialed.run/join 301",
         "/account/* https://app.dialed.run/account/:splat 301",
         "/reset https://app.dialed.run/account/reset 301",
-        "/confirm https://app.dialed.run/account/verify 301",
         "/takedown https://app.dialed.run/takedown 301",
         "/takedown/* https://app.dialed.run/takedown/:splat 301",
         "",

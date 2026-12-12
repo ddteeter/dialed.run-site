@@ -4,6 +4,8 @@
  * the old way, 301 to the app. Each rule sends a path to the page the app
  * serves for it (#1829): the app adds no compatibility routes, so a path
  * with no page on the app has no rule here (owner, 2026-11-30, #1386).
+ * Nor has `/confirm`: no link points to it, since the app's confirm emails
+ * link to app.dialed.run directly, and it has two pages a confirm could mean.
  * `/takedown` is here because the legal texts link to it, and they are
  * drawn on both hosts. Written into dist/ at the end of the build
  * (src/integrations/headers.ts). The query string rides along (checked
@@ -20,8 +22,6 @@ export const APP_REDIRECTS = [
   // No bare /account: the app's account pages are /account/{section}.
   { from: "/account/*", to: "/account/:splat" },
   { from: "/reset", to: "/account/reset" },
-  // An email confirm link lands on /account/verify (the app's round 26 #11).
-  { from: "/confirm", to: "/account/verify" },
   { from: "/takedown", to: "/takedown" },
   { from: "/takedown/*", to: "/takedown/:splat" },
 ] as const satisfies readonly { from: string; to: string }[];
