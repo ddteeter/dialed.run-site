@@ -79,7 +79,7 @@
     },
     {
       "name": "astro",
-      "version": "7.4.14",
+      "version": "7.5.1",
       "licence": "MIT",
       "project": "https://astro.build"
     },
