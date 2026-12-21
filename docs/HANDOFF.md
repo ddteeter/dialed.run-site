@@ -117,7 +117,7 @@ Build these from the board. The rules below are the ones that are easy to miss.
 - **Title:** "Changelog · dialed.run". It's indexed (once `SITE_INDEXABLE` is on).
 - **The app-side "What's new" row (M7b)** belongs to the app repo. It reads this feed.
 
-**Chrome.** The nav has What to wear (only once a band is published), How it works, Log in, and Request an invite. The footer has Changelog · Privacy policy · Terms · Open source · Copyright · "Weather by Visual Crossing". Also build the Dark board's variant (a `prefers-color-scheme` theme from the T1 table).
+**Chrome.** The nav has What to wear (only once a band is published), How it works, Log in, and Request an invite. The footer has Changelog · Privacy policy · Terms · Open source · Copyright · "Weather by Visual Crossing" · "© {build year} Big Long Run Labs LLC". The last is owner-approved copy (2026-12-21) that the Marketing Site board doesn't draw yet; the name lives in `OPERATOR_LEGAL_NAME` in `src/data/legal.ts`. Also build the Dark board's variant (a `prefers-color-scheme` theme from the T1 table).
 
 ## 5. Accessibility and performance
 
