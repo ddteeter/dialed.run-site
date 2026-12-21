@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import type { LegalSlug } from "@/data/legal";
+import { OPERATOR_LEGAL_NAME, type LegalSlug } from "@/data/legal";
 import { parse, render } from "./render";
 
 const texts = (doc: Document, selector: string) =>
@@ -102,5 +102,15 @@ describe("SiteFooter", () => {
     expect(doc.querySelector("footer")?.textContent).toContain(
       "Weather by Visual Crossing",
     );
+  });
+
+  it("names the operator, with the build year", async () => {
+    const doc = parse(
+      await render(SiteFooter, { published: new Set(), hasChangelog: false }),
+    );
+    expect(texts(doc, "footer p")).toContain(
+      `© ${String(new Date().getFullYear())} Big Long Run Labs LLC`,
+    );
+    expect(OPERATOR_LEGAL_NAME).toBe("Big Long Run Labs LLC");
   });
 });

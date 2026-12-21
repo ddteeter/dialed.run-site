@@ -5,9 +5,12 @@
  * same markup doesn't churn, and so are /open-source's package versions,
  * which move on every Dependabot update and are pinned by the committed
  * list instead. A package added or removed, or a licence or copyright that
- * changed, still shows here. Guide pages join when the guides are built.
+ * changed, still shows here. The footer's build year is normalised too, so
+ * the snapshots don't break on 1 January. Guide pages join when the guides
+ * are built.
  */
 import { describe, expect, it } from "vitest";
+import { OPERATOR_LEGAL_NAME } from "@/data/legal";
 import { readDist } from "./helpers";
 
 function normalise(html: string): string {
@@ -21,6 +24,10 @@ function normalise(html: string): string {
     .replaceAll(
       /(<span class="mono-sm font-normal text-muted">)[^<]*(<\/span>)/g,
       "$1[version]$2",
+    )
+    .replaceAll(
+      `© ${String(new Date().getFullYear())} ${OPERATOR_LEGAL_NAME}`,
+      `© [year] ${OPERATOR_LEGAL_NAME}`,
     )
     .replaceAll(/></g, ">\n<");
 }
