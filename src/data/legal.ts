@@ -8,6 +8,13 @@ import { loadLegalDocs, type LegalSlug } from "@/lib/legal/source";
 
 export type { LegalSlug };
 
+/**
+ * The operator's legal name, as the footer's copyright line prints it
+ * (owner-approved copy, 2026-12-21). The legal pages read it from here too
+ * when they need it, rather than keeping a second copy.
+ */
+export const OPERATOR_LEGAL_NAME = "Big Long Run Labs LLC";
+
 export const LEGAL_PAGES: readonly {
   slug: LegalSlug;
   label: string;

@@ -1,5 +1,5 @@
 ---
-import { LEGAL_PAGES, type LegalSlug } from "@/data/legal";
+import { LEGAL_PAGES, OPERATOR_LEGAL_NAME, type LegalSlug } from "@/data/legal";
 import { paths } from "@/config/urls";
 
 interface Props {
@@ -9,6 +9,8 @@ interface Props {
 }
 
 const { published, hasChangelog } = Astro.props;
+/** The build year: the site is static, so the line rolls over on a rebuild. */
+const year = new Date().getFullYear();
 const links = [
   ...(hasChangelog ? [{ href: paths.changelog, label: "Changelog" }] : []),
   ...LEGAL_PAGES.filter(({ slug }) => published.has(slug))
@@ -35,6 +37,11 @@ const links = [
         </li>
       ))}
     </ul>
-    <p class="m-0 type-micro">Weather by Visual Crossing</p>
+    <div class="flex flex-wrap gap-x-5 gap-y-2">
+      <p class="m-0 type-micro">Weather by Visual Crossing</p>
+      <p class="m-0 type-micro">
+        © {year} {OPERATOR_LEGAL_NAME}
+      </p>
+    </div>
   </div>
 </footer>
