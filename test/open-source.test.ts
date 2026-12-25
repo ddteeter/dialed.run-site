@@ -86,10 +86,10 @@ describe("the committed list", () => {
 });
 
 describe("readLabel", () => {
-  it("names the licence, unless its name already says licence", () => {
+  it("names the license, unless its name already says license", () => {
     const [type, mit] = licenceGroups(openSourceList());
-    expect(type && readLabel(type)).toBe("Read the licence text");
-    expect(mit && readLabel(mit)).toBe("Read the MIT licence");
+    expect(type && readLabel(type)).toBe("Read the license text");
+    expect(mit && readLabel(mit)).toBe("Read the MIT license");
   });
 });
 
@@ -192,7 +192,7 @@ describe("/open-source", async () => {
     expect(mit?.querySelector(".mono-sm")?.textContent).toBe("2");
     expect(mit?.querySelectorAll("details")).toHaveLength(1);
     expect(mit?.querySelector("summary")?.textContent).toBe(
-      "Read the MIT licence",
+      "Read the MIT license",
     );
     expect(mit?.querySelector("pre")?.textContent).toBe("MIT words");
   });
@@ -211,7 +211,7 @@ describe("/open-source", async () => {
     const summaries = [
       ...(section("apache-20")?.querySelectorAll("li summary") ?? []),
     ].map((s) => s.textContent);
-    expect(summaries).toEqual(["Notice", "Licence"]);
+    expect(summaries).toEqual(["Notice", "License"]);
   });
 
   it("says first that it covers the website, and links the app's own list", () => {

@@ -81,17 +81,17 @@ describe("Home", async () => {
   it("lists the three steps in order", () => {
     expect(
       [...doc.querySelectorAll("ol h3")].map((h) => h.textContent),
-    ).toEqual(["Log the run", "Say how it went", "Get the call"]);
+    ).toEqual(["Log the run", "Say how it went", "Get the Call"]);
   });
 
-  it("says how a run gets in, and that the call is still coming", () => {
+  it("says how a run gets in, and when the Call starts", () => {
     const bodies = [...doc.querySelectorAll("ol li p")].map((p) =>
       p.textContent.trim(),
     );
     expect(bodies).toEqual([
       "Upload the file from your watch, or enter it by hand. We fill in the weather.",
       "Way cold to way warm, and what was off. Ten seconds.",
-      "Coming next: once you have logged enough runs, dialed.run will tell you what to wear before you head out.",
+      "After 15 verdicts, dialed.run tells you what to wear before you head out.",
     ]);
   });
 

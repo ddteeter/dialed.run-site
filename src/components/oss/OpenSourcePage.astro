@@ -10,9 +10,9 @@
  *
  * - **The contents** carry each group's count, as the app's do.
  * - **A group** is headed by its licence and count. "Read the MIT
- *   licence" opens the full text once, above the rows. A row is the name,
+ *   license" opens the full text once, above the rows. A row is the name,
  *   the shipped version, "Project", and the copyright line; "Notice"
- *   where the package ships an Apache NOTICE, and "Licence" where its own
+ *   where the package ships an Apache NOTICE, and "License" where its own
  *   text says something the group's doesn't.
  * - **Tools we build with** is last: what the site is built and tested
  *   with, none of which ships, each row naming its licence where the
@@ -56,7 +56,7 @@ const summary =
 <ReadingLayout
   title="Open source · dialed.run"
   heading="Open source"
-  description="The open-source packages and fonts the dialed.run website ships, their licences, and the tools it's built with."
+  description="The open-source packages and fonts the dialed.run website ships, their licenses, and the tools it's built with."
   contents={contents}
 >
   <p slot="lead" class="m-0 type-lead">
@@ -65,7 +65,7 @@ const summary =
       app.dialed.run/open-source
     </a>
     . The website runs on code and type that people chose to give away. Here are
-    all {pieceCount(groups)} pieces it ships, grouped by licence, with a link to
+    all {pieceCount(groups)} pieces it ships, grouped by license, with a link to
     each project.
   </p>
 
@@ -85,7 +85,7 @@ const summary =
       {group.kind === "tools" && (
         <p class="m-0 type-small text-quiet">
           We build and test the website with these. None of them ships in it, so
-          each is credited by name and licence.
+          each is credited by name and license.
         </p>
       )}
       {group.text !== undefined && (
@@ -138,7 +138,7 @@ const summary =
             )}
             {piece.text !== undefined && (
               <details class="col-span-full">
-                <summary class={summary}>Licence</summary>
+                <summary class={summary}>License</summary>
                 <pre
                   class="m-0 mt-2 font-text type-small whitespace-pre-wrap"
                   set:text={piece.text}

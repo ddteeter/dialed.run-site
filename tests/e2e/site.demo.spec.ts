@@ -28,14 +28,14 @@ test("the invite-period site: Home, the Call card, Invite, legal, 404, phone and
   await expect(card).toContainText("Long sleeve, merino");
   await card.hover();
 
-  await scene(page, "Three steps · log the run, say how it went, get the call");
+  await scene(page, "Three steps · log the run, say how it went, get the Call");
   await page
-    .getByRole("heading", { name: "Get the call" })
+    .getByRole("heading", { name: "Get the Call" })
     .scrollIntoViewIfNeeded();
   await expect(page.getByRole("heading", { level: 3 })).toHaveText([
     "Log the run",
     "Say how it went",
-    "Get the call",
+    "Get the Call",
   ]);
 
   await scene(

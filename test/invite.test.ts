@@ -146,8 +146,10 @@ describe("invite pages", () => {
       await render(SentPage, {}, { url: "https://dialed.run/invite/sent" }),
     );
     expect(doc.querySelector("h1")?.textContent).toBe("Check your email");
-    expect(doc.querySelector("h1 + p")?.textContent.trim()).toBe(
-      "We sent you a link. Open it to hold your place on the list; it lasts 48 hours.",
+    expect(
+      doc.querySelector("h1 + p")?.textContent.trim().replaceAll(/\s+/g, " "),
+    ).toBe(
+      "We sent you a link. Open it to hold your place on the list. The link expires in 48 hours.",
     );
     expect(doc.body.textContent).not.toContain("code is ready");
     expect(
@@ -173,13 +175,13 @@ describe("failures the app redirects back with", () => {
   it("counts the note as the app does", () => {
     expect(noteCount(120)).toBe("120 / 140");
     expect(INVITE_ERRORS.note_too_long.text).toBe(
-      "Keep the note under 140 characters.",
+      "Keep the note to 140 characters.",
     );
   });
 
-  it("uses the boards' copy", () => {
+  it("says what to do about a rate limit and a failed browser check", () => {
     expect(INVITE_ERRORS.rate_limited.text).toBe(
-      "Too many tries. Wait a minute, then try again.",
+      "That's too many requests from your network this hour. Try again in an hour.",
     );
     expect(INVITE_ERRORS.turnstile.text).toBe(
       "We couldn't check this browser. Reload the page and try again.",

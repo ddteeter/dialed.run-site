@@ -89,8 +89,8 @@ Build these from the board. The rules below are the ones that are easy to miss.
 
 **M4 How it works.**
 - **Layout:** the legal reading layout (the 620 measure, contents in a sticky column at desk width).
-- **Content:** sections "The loop", "The verdict" (the five-step scale), "The call", and "Questions" (an FAQ with one- or two-sentence answers, marked up as FAQPage).
-- **Pricing:** none until the owner decides on it. "Why invite-only?" needs the owner's confirmation.
+- **Content:** sections "Logging a run", "The verdict" (the five-step scale), "The Call", and "Questions" (an FAQ with one- or two-sentence answers, marked up as FAQPage).
+- **Pricing:** none until the owner decides on it. "Why invite-only?" is the app's approved answer (owner, 2026-12-24).
 
 **M5 Invite** (`/invite`).
 - **The form:** one email field, plus Turnstile (managed, above the primary button). Every address gets the same "Check your email" answer, whether it's new, already on the list, or already a runner: the app emails a link, and the request counts once it's opened (app design 187's confirm step; this page's copy follows the app's, owner, 2026-11-29).
@@ -101,7 +101,7 @@ Build these from the board. The rules below are the ones that are easy to miss.
   - **The app** owns everything behind the form: the `access_requests` data, server-side Turnstile verification, rate limits, the same-answer rule, the Desk review (D7) and the invite email. **This site builds no backend for it:** no Worker or API route that stores requests, no Turnstile secret, and no email sending.
   - **This site** owns the M5 markup: a no-JS link to the app's request page until `INVITE_ENDPOINT` is set, then a plain HTML POST form.
   - **The note (owner, 2026-10-04):** M5 gets the optional note, the same field as Au5's: label "Note · optional", hint "Where you run, or who sent you. One line.", at most 140 characters, a counter from 120, posted as `note`. Design to confirm its placement on M5.
-- **The endpoint contract** (an app-side task, not built yet): `POST https://app.dialed.run/api/access-requests`, `application/x-www-form-urlencoded`, with the fields `email`, `note` (optional) and `cf-turnstile-response`, and no CORS (it's a top-level form navigation). On success, or any address-related outcome, the app answers **303 to `https://dialed.run/invite/sent`**, identically for every address. On a Turnstile or validation failure it answers **303 to `https://dialed.run/invite?error=<code>`**, with the codes `turnstile`, `invalid_email`, `note_too_long` (the app's round 51) and `rate_limited`. The page renders the matching §4a failure band from the code, in the Auth board's copy (rate limits: "Too many tries. Wait a minute, then try again."). `INVITE_ENDPOINT` will be that URL.
+- **The endpoint contract** (an app-side task, not built yet): `POST https://app.dialed.run/api/access-requests`, `application/x-www-form-urlencoded`, with the fields `email`, `note` (optional) and `cf-turnstile-response`, and no CORS (it's a top-level form navigation). On success, or any address-related outcome, the app answers **303 to `https://dialed.run/invite/sent`**, identically for every address. On a Turnstile or validation failure it answers **303 to `https://dialed.run/invite?error=<code>`**, with the codes `turnstile`, `invalid_email`, `note_too_long` (the app's round 51) and `rate_limited`. The page renders the matching §4a failure band from the code, in the owner's copy (2026-12-24; rate limits: "That's too many requests from your network this hour. Try again in an hour."). `INVITE_ENDPOINT` will be that URL.
   - **Turnstile:** the site uses the app's site key, and the app adds `dialed.run` to the key's allowed hostnames. The secret never comes here.
   - **The app's own request page (Au5)** stays the live UI until this site launches publicly. After that, the app redirects Au5 to `https://dialed.run/invite`, so there's one request UI.
 
@@ -283,5 +283,5 @@ There's no mutation ratchet.
 1. ~~M5: a public endpoint on the app (a), or a link to the app's request page (b)?~~ **Decided:** (a), with the contract in §4 M5. (b)'s link stays until the endpoint ships.
 2. ~~Artifact access: a public aggregates URL, or a CI secret?~~ **Decided:** a CI secret (§6).
 3. ~~Analytics on this site: yes or no, and which provider?~~ **Decided:** GoatCounter (cookieless), as on the owner's blog.
-4. The "Why invite-only?" FAQ answer and any pricing copy: the owner confirms these.
+4. Any pricing copy: the owner confirms it. ~~The "Why invite-only?" FAQ answer~~ **Decided:** the app's approved answer (owner, 2026-12-24).
 5. ~~The logo, from `Logo Directions.dc.html`: which direction?~~ **Decided:** direction 08, the brackets (design round 31 #6): the `[dialed.run]` wordmark, the "[d]" icon on an ink tile, and one static OG card.
