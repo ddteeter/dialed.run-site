@@ -131,7 +131,7 @@ Build these from the board. The rules below are the ones that are easy to miss.
 **This is an app-side dependency that isn't built yet.** A nightly cron in the app repo will compute anonymous totals from **shared and private runs** (D-108, design round 32), enforce the privacy rule there, and write one JSON file to R2. This site's build reads it. Until it exists, build against a **fixture** in `src/data/fixtures/guide-artifact.json` that matches the contract below, and drive local builds and tests from it.
 
 **The privacy rule (D-108)** is enforced in the app; this site trusts it but still never renders a missing band:
-- the totals read only the counted fields: feels-like band, sky, month, garment type and model, verdict, and region where a runner set one; never notes, photos, times, places or handles;
+- the totals read only the counted fields: feels-like band, sky, month, garment type and model, verdict, and the broad climate zone the run was in; never notes, photos, times, places or handles;
 - only confirmed accounts count, and runners who opted out are excluded;
 - **every figure** (a band, a sky section, a row, a split sentence) has **at least 5 distinct runners** behind it, or 20 for a brand, or it doesn't exist in the artifact at all;
 - nothing in the artifact identifies a runner;
