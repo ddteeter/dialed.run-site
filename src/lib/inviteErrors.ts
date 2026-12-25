@@ -1,9 +1,8 @@
 /**
  * The app's answers to a failed invite request (HANDOFF §4 M5): it
- * redirects to /invite?error=<code>. Copy comes from the boards: the
- * Turnstile band from round 27 #12, the rate-limit band from the Auth board,
- * and the email and note field messages from the app's own contract
- * (src/lib/contracts/garments.ts and access.ts in the app repo).
+ * redirects to /invite?error=<code>. The Turnstile band's copy is round 27
+ * #12's; the rest is the owner's (2026-12-24). `rate_limited` is the app's
+ * limit of 5 requests an hour from one network.
  */
 
 /** The note's limit and where its counter appears (the app's ACCESS_NOTE_*). */
@@ -16,27 +15,29 @@ export const INVITE_ERRORS = {
     kind: "form",
     kicker: "Not sent",
     text: "We couldn't check this browser. Reload the page and try again.",
-    status: "Not sent. We couldn't check this browser.",
+    status:
+      "Your request wasn't sent. We couldn't check this browser. Reload the page and try again.",
   },
   rate_limited: {
     kind: "form",
     kicker: "Not sent",
-    text: "Too many tries. Wait a minute, then try again.",
-    status: "Not sent. Too many tries.",
+    text: "That's too many requests from your network this hour. Try again in an hour.",
+    status:
+      "Your request wasn't sent. That's too many requests from your network this hour. Try again in an hour.",
   },
   invalid_email: {
     kind: "field",
     field: "invite-email",
     kicker: "Not sent",
-    text: "That does not look like an email address.",
-    status: "Not sent. One field needs a fix.",
+    text: "Enter an email address, like name@example.com.",
+    status: "Your request wasn't sent. One field needs a fix.",
   },
   note_too_long: {
     kind: "field",
     field: "invite-note",
     kicker: "Not sent",
-    text: `Keep the note under ${String(NOTE_MAX)} characters.`,
-    status: "Not sent. One field needs a fix.",
+    text: `Keep the note to ${String(NOTE_MAX)} characters.`,
+    status: "Your request wasn't sent. One field needs a fix.",
   },
 } as const;
 

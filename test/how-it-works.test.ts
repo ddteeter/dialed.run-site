@@ -20,7 +20,7 @@ describe("How it works", async () => {
       a.getAttribute("href"),
     );
     expect(anchors).toEqual([
-      "#the-loop",
+      "#logging-a-run",
       "#the-verdict",
       "#the-call",
       "#totals",

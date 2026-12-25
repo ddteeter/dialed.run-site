@@ -113,11 +113,11 @@ export function pieceCount(groups: readonly LicenceGroup[]): number {
 }
 
 /**
- * The control that opens a group's licence text: "Read the MIT licence",
- * or "Read the licence text" where the name already says licence.
+ * The control that opens a group's licence text: "Read the MIT license",
+ * or "Read the license text" where the name already says license.
  */
 export function readLabel(group: LicenceGroup): string {
   return /licen[cs]e/iu.test(group.name)
-    ? "Read the licence text"
-    : `Read the ${group.name} licence`;
+    ? "Read the license text"
+    : `Read the ${group.name} license`;
 }
